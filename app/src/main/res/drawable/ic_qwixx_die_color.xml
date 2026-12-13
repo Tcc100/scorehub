@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qwixx: colored die in the four row colors (the active player's second check is still available) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFE53935"
+        android:pathData="M2,12V6a4,4 0 0 1 4,-4H12V12z" />
+    <path
+        android:fillColor="#FFFDD835"
+        android:pathData="M12,2H18a4,4 0 0 1 4,4V12H12z" />
+    <path
+        android:fillColor="#FF43A047"
+        android:pathData="M22,12V18a4,4 0 0 1 -4,4H12V12z" />
+    <path
+        android:fillColor="#FF1E88E5"
+        android:pathData="M12,22H6a4,4 0 0 1 -4,-4V12H12z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:pathData="M6,2H18a4,4 0 0 1 4,4V18a4,4 0 0 1 -4,4H6a4,4 0 0 1 -4,-4V6a4,4 0 0 1 4,-4z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5.7,7.5a1.8,1.8 0 1 0 3.6,0a1.8,1.8 0 1 0 -3.6,0z M14.7,7.5a1.8,1.8 0 1 0 3.6,0a1.8,1.8 0 1 0 -3.6,0z M5.7,16.5a1.8,1.8 0 1 0 3.6,0a1.8,1.8 0 1 0 -3.6,0z M14.7,16.5a1.8,1.8 0 1 0 3.6,0a1.8,1.8 0 1 0 -3.6,0z" />
+</vector>

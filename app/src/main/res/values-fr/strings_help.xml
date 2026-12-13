@@ -196,9 +196,9 @@
     <string name="help_qwixx_end">La partie se termine immédiatement quand un joueur coche un 4e malus, ou quand 2 rangées de couleur sont verrouillées (verrou = dernier chiffre coché avec au moins 5 autres dans cette rangée).</string>
     <string name="help_qwixx_wikipedia_url">https://de.wikipedia.org/wiki/Qwixx</string>
 
-    <string name="app_help_qwixx_1">La colonne du joueur actif est mise en évidence. À son premier tour, il peut appuyer sur une case disponible pour cocher un chiffre dans une rangée de couleur.</string>
-    <string name="app_help_qwixx_2">Les joueurs non actifs ont ensuite chacun un coché optionnel (appuyez sur une case) ou passent (appuyez sur leur nom).</string>
-    <string name="app_help_qwixx_3">Le joueur actif dispose ensuite d\'un second coché. S\'il a passé son premier tour, ce second coché est obligatoire (case couleur OU malus ✗). Appuyez sur son nom pour passer s\'il a déjà coché à l\'étape 1.</string>
+    <string name="app_help_qwixx_1">Les dés à côté d\'un nom indiquent ce que ce joueur peut encore faire ce tour. Chacun a un dé blanc (un coché optionnel avec les dés blancs). Le joueur actif (nom en gras) a aussi un dé de couleur (un second coché).</string>
+    <string name="app_help_qwixx_2">Appuyez sur un chiffre pour le cocher : cela utilise d\'abord le dé blanc, puis le dé de couleur. Appuyez sur un nom pour passer le prochain dé de ce joueur. Les joueurs agissent dans n\'importe quel ordre ; le joueur actif peut utiliser ses deux dés tout de suite.</string>
+    <string name="app_help_qwixx_3">Le joueur actif doit cocher au moins un chiffre : sans aucun coché, le dé de couleur ne peut pas être passé — cochez un chiffre ou prenez un malus ✗. Un malus peut aussi être pris tout de suite ; il utilise les deux dés. Le tour passe au joueur suivant quand il ne reste plus de dés.</string>
     <string name="app_help_qwixx_4">La partie se termine automatiquement quand 4 malus sont atteints par un joueur ou que 2 couleurs sont verrouillées. Le total le plus élevé gagne.</string>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->

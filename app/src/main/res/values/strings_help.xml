@@ -196,9 +196,9 @@
     <string name="help_qwixx_end">The game ends immediately when a player marks a 4th penalty, or when 2 color rows are locked (lock = last number checked with at least 5 others in that row).</string>
     <string name="help_qwixx_wikipedia_url">https://de.wikipedia.org/wiki/Qwixx</string>
 
-    <string name="app_help_qwixx_1">The active player\'s column is highlighted. On their first turn they may tap any available checkbox to cross off a number in a color row.</string>
-    <string name="app_help_qwixx_2">Non-active players then each get one optional check (tap a checkbox) or pass (tap their name).</string>
-    <string name="app_help_qwixx_3">The active player then gets a second check. If they skipped their first check, this second one is mandatory (color box OR penalty ✗). Tap their name to pass if they already checked in step 1.</string>
+    <string name="app_help_qwixx_1">The dice next to a name show what that player can still do this turn. Everyone has a white die (one optional cross with the white dice). The active player (name in bold) also has a colored die (a second cross).</string>
+    <string name="app_help_qwixx_2">Tap a number to cross it off: this uses up the white die first, then the colored one. Tap a name to pass that player\'s next die. Players can act in any order; the active player may use both dice right away.</string>
+    <string name="app_help_qwixx_3">The active player must cross at least one number: without any cross, the colored die cannot be passed — cross a number or take a penalty ✗. A penalty can also be taken right away; it uses up both dice. The turn moves on once no dice are left.</string>
     <string name="app_help_qwixx_4">The game ends automatically when 4 penalties are reached by any player or 2 colors are locked. Highest total wins.</string>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->

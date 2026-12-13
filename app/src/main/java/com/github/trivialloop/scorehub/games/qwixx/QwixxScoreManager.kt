@@ -110,32 +110,30 @@ data class QwixxPlayerState(
 }
 
 /**
- * Represents one full round of Qwixx.
+ * Represents one full turn of Qwixx, tracked as the dice each player can still use.
  *
- * A round proceeds as follows:
- * 1. Every player (the active player and all the others) may check one number
- *    in any color row, or pass — all simultaneously / in any order.
- * 2. The active player may check a second number (can be in any row including penalty).
- *    If the active player did NOT check anything in step 1, they MUST check one number now
- *    (which CAN be a penalty box).
+ *  - Every player (the active one included) has a **white die**: one optional check with the
+ *    sum of the white dice, in any color row. It is used up by checking a number or by passing.
+ *  - The active player also has a **colored die**: a second check. It is used up by checking a
+ *    second number, by passing (only if they checked a number with the white die), or by a
+ *    penalty.
+ *  - The active player must check at least one number: without any check, the colored die can
+ *    only be used by checking a number or by taking a penalty. A penalty can be taken as long as
+ *    the active player has not checked anything this turn, and uses up both of their dice.
+ *
+ * Players act in any order; the active player may use both dice before the others have acted.
+ * The turn is complete once no die is left ([isComplete]).
  *
  * [activePlayerIndex] is the index into the game's player list.
- * [phase] tracks whether we are in:
- *   ALL            – every player (active and non-active) checks one number or passes
- *   ACTIVE_SECOND  – active player's mandatory/optional second check
  */
-enum class QwixxRoundPhase {
-    ALL,
-    ACTIVE_SECOND
-}
-
 data class QwixxRound(
     val roundNumber: Int,
     val activePlayerIndex: Int,
-    var phase: QwixxRoundPhase = QwixxRoundPhase.ALL,
-    /** Whether the active player checked something during the ALL phase. */
+    /** Whether the active player checked a number with their white die. */
     var activeCheckedFirst: Boolean = false,
-    /** All players (active and non-active) who have already passed or checked this round (indices into player list). */
+    /** Whether the active player's colored die is used up (second check, pass or penalty). */
+    var activeSecondDone: Boolean = false,
+    /** Players whose white die is used up (indices into player list, active player included). */
     val playersFinished: MutableSet<Int> = mutableSetOf(),
     /**
      * Colors that were globally locked during THIS turn (i.e. a player just checked the last
@@ -144,7 +142,55 @@ data class QwixxRound(
      * even though the global lock is already set.
      */
     val colorsLockedThisTurn: MutableSet<QwixxColor> = mutableSetOf()
-)
+) {
+    /** True while [playerIdx] can still use the white dice. */
+    fun hasWhiteDie(playerIdx: Int): Boolean = !playersFinished.contains(playerIdx)
+
+    /** True while [playerIdx] is the active player and can still make their second check. */
+    fun hasColoredDie(playerIdx: Int): Boolean = playerIdx == activePlayerIndex && !activeSecondDone
+
+    /** True if [playerIdx] may check a number now. */
+    fun canCheckNumber(playerIdx: Int): Boolean = hasWhiteDie(playerIdx) || hasColoredDie(playerIdx)
+
+    /**
+     * True if [playerIdx] may pass now: the white die can always be passed, the colored die only
+     * once the active player has checked a number.
+     */
+    fun canPass(playerIdx: Int): Boolean =
+        hasWhiteDie(playerIdx) || (hasColoredDie(playerIdx) && activeCheckedFirst)
+
+    /** True if [playerIdx] is the active player and may take a penalty now. */
+    fun canTakePenalty(playerIdx: Int): Boolean = hasColoredDie(playerIdx) && !activeCheckedFirst
+
+    /** Uses up a die of [playerIdx] for a checked number: the white one first, then the colored one. */
+    fun onNumberChecked(playerIdx: Int) {
+        if (hasWhiteDie(playerIdx)) {
+            playersFinished.add(playerIdx)
+            if (playerIdx == activePlayerIndex) activeCheckedFirst = true
+        } else if (hasColoredDie(playerIdx)) {
+            activeSecondDone = true
+        }
+    }
+
+    /** Passes the next die of [playerIdx]. Returns false if they cannot pass now. */
+    fun pass(playerIdx: Int): Boolean {
+        if (!canPass(playerIdx)) return false
+        if (hasWhiteDie(playerIdx)) playersFinished.add(playerIdx) else activeSecondDone = true
+        return true
+    }
+
+    /** The active player takes a penalty, using up both dice. Returns false if not allowed. */
+    fun takePenalty(playerIdx: Int): Boolean {
+        if (!canTakePenalty(playerIdx)) return false
+        playersFinished.add(playerIdx)
+        activeSecondDone = true
+        return true
+    }
+
+    /** True once no player has a die left: the turn is over. */
+    fun isComplete(playerCount: Int): Boolean =
+        activeSecondDone && (0 until playerCount).all { playersFinished.contains(it) }
+}
 
 /**
  * Global lock state: which colors are locked, and who locked them.

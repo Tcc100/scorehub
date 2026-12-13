@@ -8,9 +8,11 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -22,6 +24,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import com.github.trivialloop.scorehub.R
 import com.github.trivialloop.scorehub.data.AppDatabase
@@ -55,6 +58,10 @@ class QwixxGameActivity : AppCompatActivity() {
     // True while the system bars and the toolbar are hidden to give the grid the whole screen
     private var fullscreen = false
 
+    // Portrait with narrow player columns: the name cell is two lines high, name above dice
+    // (set by computeCellSize)
+    private var twoLineNames = false
+
     companion object {
         const val GAME_TYPE = "qwixx"
 
@@ -77,6 +84,20 @@ class QwixxGameActivity : AppCompatActivity() {
             listOf(3,  2,  null)
         )
         private val PENALTY_ROW = listOf(0, 1, 2, 3)
+
+        // Horizontal margin around a die icon in the name cell (dp)
+        private const val DIE_MARGIN_DP = 2
+        // Die slots next to each name: white + colored
+        private const val DICE_PER_NAME = 2
+        // Space before the name in its cell (dp)
+        private const val NAME_PADDING_DP = 4
+        // Player names are auto-sized between these text sizes (sp) to fit their space
+        private const val NAME_TEXT_MIN_SP = 7
+        private const val NAME_TEXT_MAX_SP = 14
+        // Landscape: the name + dice block takes 1/3 of the header line, the rest stays empty
+        private const val LANDSCAPE_NAME_BLOCK_DIVISOR = 3
+        // Portrait: below this name cell width (dp) the name and the dice are stacked on two lines
+        private const val TWO_LINE_NAME_BELOW_DP = 96
 
         // Thick border between players (dp)
         private const val PLAYER_BORDER_DP  = 3
@@ -177,6 +198,7 @@ class QwixxGameActivity : AppCompatActivity() {
             val sheetH = (h - dpToPx(PLAYER_BORDER_DP) * (landscapeSheetRows() + 1)) / landscapeSheetRows()
             cellW = (sheetW - dpToPx(LANDSCAPE_SWATCH_DP) - dpToPx(SECTION_BORDER_DP)) / LANDSCAPE_LINE_CELLS
             cellH = sheetH / LANDSCAPE_SHEET_LINES
+            twoLineNames = false
             return
         }
 
@@ -192,13 +214,24 @@ class QwixxGameActivity : AppCompatActivity() {
         val availH     = h - sectionDividerTotal
 
         cellW = availW / totalCols
-        cellH = availH / GRID_ROWS
+        // Narrow player columns: stack name and dice, at the cost of half a grid row more
+        twoLineNames = CELLS_PER_PLAYER * cellW < dpToPx(TWO_LINE_NAME_BELOW_DP)
+        cellH = availH * 2 / portraitGridHalfRows()
     }
+
+    /** Grid height in portrait, in half rows: the stacked name row is 1.5 rows high. */
+    private fun portraitGridHalfRows(): Int = 2 * GRID_ROWS + if (twoLineNames) 1 else 0
+
+    /** Height of the name row: 1.5 rows when name and dice are stacked. */
+    private fun nameRowHeightPx(): Int = if (twoLineNames) cellH * 3 / 2 else cellH
+
+    /** Stacked name row: height of the name line; the dice line gets the rest. */
+    private fun stackedNameLineHeightPx(): Int = nameRowHeightPx() * 7 / 15
 
     // ─── Table ────────────────────────────────────────────────────────────────
 
     private fun tableHeightPx(): Int =
-        GRID_ROWS * cellH + dpToPx(SECTION_BORDER_DP) * SECTION_DIVIDERS
+        (GRID_ROWS - 1) * cellH + nameRowHeightPx() + dpToPx(SECTION_BORDER_DP) * SECTION_DIVIDERS
 
     private fun buildTable() {
         if (cellW == 0 || cellH == 0) return
@@ -269,7 +302,7 @@ class QwixxGameActivity : AppCompatActivity() {
     }
 
     private fun blankCell() = android.view.View(this).apply {
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, cellH)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, nameRowHeightPx())
         setBackgroundColor(
             ContextCompat.getColor(this@QwixxGameActivity, R.color.header_cell_background))
     }
@@ -328,20 +361,114 @@ class QwixxGameActivity : AppCompatActivity() {
         return col
     }
 
-    private fun nameCell(player: QwixxPlayerState, isActive: Boolean, playerIdx: Int) =
-        TextView(this).apply {
+    /**
+     * Name cell: the name and the two dice (white, colored).
+     *
+     *   portrait, wide columns   : |-name-----------dice-|
+     *   portrait, narrow columns : name centered on a first line, dice centered on a second one
+     *   landscape                : |-name-----------dice-|------ rest of the header line ------|
+     *
+     * In landscape the block is only the first part of the wide header line, so the dice do not
+     * end up far away from the name. The dice are separate image slots that keep their place
+     * whether shown or not, so nothing moves as dice come and go.
+     *  - white die   : the player can still check with the white dice (or pass)
+     *  - colored die : the active player's second check is still open
+     * The active player's name is bold, the others are dimmed. Tapping the cell passes the next die.
+     */
+    private fun nameCell(player: QwixxPlayerState, isActive: Boolean, playerIdx: Int): LinearLayout {
+        val round = gameState.currentRound.takeUnless { gameState.isOver }
+        val stacked = twoLineNames
+
+        val name = TextView(this).apply {
             text = player.playerName
-            gravity = Gravity.CENTER
-            textSize = labelTextSize()
             setTypeface(null, if (isActive) Typeface.BOLD else Typeface.NORMAL)
-            maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setTextColor(Color.WHITE)
+            // As large as the space for the name allows: short names are not tied to the small
+            // cell-based label size, long names shrink before they get cut
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                this, NAME_TEXT_MIN_SP, NAME_TEXT_MAX_SP, 1, TypedValue.COMPLEX_UNIT_SP)
+            if (stacked) {
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, stackedNameLineHeightPx())
+            } else {
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setPadding(dpToPx(NAME_PADDING_DP), 0, 0, 0)
+                // Fills the block up to the two dice at its end
+                layoutParams = LinearLayout.LayoutParams(
+                    (nameBlockWidthPx() - DICE_PER_NAME * dieSlotWidthPx()).coerceAtLeast(0),
+                    LinearLayout.LayoutParams.MATCH_PARENT)
+            }
+        }
+        val whiteDie   = dieSlot(R.drawable.ic_qwixx_die_white, round?.hasWhiteDie(playerIdx) == true)
+        val coloredDie = dieSlot(R.drawable.ic_qwixx_die_color, round?.hasColoredDie(playerIdx) == true)
+
+        return LinearLayout(this).apply {
+            isBaselineAligned = false
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, cellH)
+                LinearLayout.LayoutParams.MATCH_PARENT, nameRowHeightPx())
             alpha = if (isActive) 1f else 0.75f
             setBackgroundColor(player.playerColor)
-            setTextColor(Color.WHITE)
             setOnClickListener { onPlayerNameTapped(playerIdx) }
+
+            if (stacked) {
+                orientation = LinearLayout.VERTICAL
+                addView(name)
+                addView(LinearLayout(this@QwixxGameActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    isBaselineAligned = false
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        nameRowHeightPx() - stackedNameLineHeightPx())
+                    addView(whiteDie)
+                    addView(coloredDie)
+                })
+            } else {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                addView(name)
+                addView(whiteDie)
+                addView(coloredDie)
+            }
         }
+    }
+
+    private fun dieSlot(iconRes: Int, shown: Boolean) = ImageView(this).apply {
+        val size = dieSizePx()
+        layoutParams = LinearLayout.LayoutParams(size, size).also {
+            it.marginStart = dpToPx(DIE_MARGIN_DP)
+            it.marginEnd = dpToPx(DIE_MARGIN_DP)
+        }
+        setImageResource(iconRes)
+        visibility = if (shown) android.view.View.VISIBLE else android.view.View.INVISIBLE
+    }
+
+    /** Width taken by one die slot (icon + margins). */
+    private fun dieSlotWidthPx(): Int = dieSizePx() + 2 * dpToPx(DIE_MARGIN_DP)
+
+    /**
+     * Width of the name + dice block: the whole player column in portrait, the first part of the
+     * header line (sheet minus total) in landscape.
+     */
+    private fun nameBlockWidthPx(): Int =
+        if (landscape) (landscapeSheetWidthPx() - LANDSCAPE_TOTAL_CELLS * cellW) / LANDSCAPE_NAME_BLOCK_DIVISOR
+        else CELLS_PER_PLAYER * cellW
+
+    /**
+     * Die icon size: limited by the line height, and in portrait by the name cell width — less
+     * so when the dice have a line of their own.
+     */
+    private fun dieSizePx(): Int {
+        val byHeight = cellH * 6 / 10
+        return when {
+            landscape    -> byHeight
+            twoLineNames -> minOf(byHeight, CELLS_PER_PLAYER * cellW / 3)
+            else         -> minOf(byHeight, CELLS_PER_PLAYER * cellW / 5)
+        }
+    }
 
     // ─── Color row grid ───────────────────────────────────────────────────────
 
@@ -642,44 +769,33 @@ class QwixxGameActivity : AppCompatActivity() {
                                   @Suppress("UNUSED_PARAMETER") color: QwixxColor): Boolean {
         if (gameState.isOver) return false
         val round = gameState.currentRound ?: return false
-        return when (round.phase) {
-            QwixxRoundPhase.ALL           -> !round.playersFinished.contains(playerIdx)
-            QwixxRoundPhase.ACTIVE_SECOND -> playerIdx == round.activePlayerIndex
-        }
+        return round.canCheckNumber(playerIdx)
     }
 
+    /**
+     * The active player may take a penalty as long as they have not checked any number this
+     * turn — also as their very first action, which then uses up both of their dice.
+     */
     private fun canPlayerAddPenalty(playerIdx: Int): Boolean {
         if (gameState.isOver) return false
         val round = gameState.currentRound ?: return false
-        if (playerIdx != round.activePlayerIndex) return false
-        return round.phase == QwixxRoundPhase.ACTIVE_SECOND && !round.activeCheckedFirst
+        return round.canTakePenalty(playerIdx)
     }
 
     // ─── Event handlers ───────────────────────────────────────────────────────
 
+    /** Tap on a name: pass that player's next die (white first, then the colored one). */
     private fun onPlayerNameTapped(playerIdx: Int) {
         if (gameState.isOver) return
         val round = gameState.currentRound ?: return
-        when (round.phase) {
-            QwixxRoundPhase.ALL -> {
-                if (!round.playersFinished.contains(playerIdx)) {
-                    round.playersFinished.add(playerIdx)
-                    advanceAllOrNextPhase()
-                    buildTable()
-                }
-            }
-            QwixxRoundPhase.ACTIVE_SECOND -> {
-                if (playerIdx == round.activePlayerIndex && round.activeCheckedFirst) {
-                    finishActiveSecondPhase()
-                }
-            }
-        }
+        if (round.pass(playerIdx)) afterAction()
     }
 
     private fun onNumberChecked(playerIdx: Int, color: QwixxColor, number: Int) {
         if (gameState.isOver) return
         val round  = gameState.currentRound ?: return
         val player = gameState.players[playerIdx]
+        if (!round.canCheckNumber(playerIdx)) return
 
         val success = player.rowState(color).check(number)
         if (!success) { buildTable(); return }
@@ -691,52 +807,35 @@ class QwixxGameActivity : AppCompatActivity() {
             round.colorsLockedThisTurn.add(color)
         }
 
-        when (round.phase) {
-            QwixxRoundPhase.ALL -> {
-                if (playerIdx == round.activePlayerIndex) {
-                    round.activeCheckedFirst = true
-                }
-                round.playersFinished.add(playerIdx)
-                advanceAllOrNextPhase()
-                buildTable()
-            }
-            QwixxRoundPhase.ACTIVE_SECOND -> {
-                finishActiveSecondPhase()
-            }
-        }
+        round.onNumberChecked(playerIdx)
+        afterAction()
     }
 
     private fun onPenaltyChecked(playerIdx: Int) {
         if (gameState.isOver) return
         val round = gameState.currentRound ?: return
-        if (round.phase != QwixxRoundPhase.ACTIVE_SECOND) return
-        if (playerIdx != round.activePlayerIndex) return
-        if (round.activeCheckedFirst) return
+        if (!round.takePenalty(playerIdx)) return
 
         gameState.players[playerIdx].penalties++
-        finishActiveSecondPhase()
+        afterAction()
     }
 
     /**
-     * Called when the active player finishes their second action (checked a number,
-     * checked a penalty, or tapped their name to pass).
-     *
-     * The end condition is only evaluated HERE — after the active player's full turn
-     * is complete. This ensures every player has had a chance to act before the game ends.
+     * Called after any action (check, pass or penalty). The turn ends once no player has a die
+     * left; the end condition is only evaluated THEN — after every player has had their chance
+     * to act — so nobody is cut off by the action that ends the game.
      */
-    private fun finishActiveSecondPhase() {
+    private fun afterAction() {
+        val round = gameState.currentRound ?: return
+        if (!round.isComplete(gameState.players.size)) {
+            buildTable()
+            return
+        }
         advanceToNextRound()
         if (gameState.checkEndCondition()) {
             endGame()
         } else {
             buildTable()
-        }
-    }
-
-    private fun advanceAllOrNextPhase() {
-        val round = gameState.currentRound ?: return
-        if (gameState.players.indices.all { round.playersFinished.contains(it) }) {
-            round.phase = QwixxRoundPhase.ACTIVE_SECOND
         }
     }
 

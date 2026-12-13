@@ -344,44 +344,148 @@ class QwixxScoreManagerTest {
         assertEquals(11, player.totalScore())
     }
 
-    // ─── QwixxRound / QwixxRoundPhase ────────────────────────────────────────
-    // A round now has only two phases:
-    //   ALL           – every player (active and non-active) checks a number or passes
-    //   ACTIVE_SECOND – the active player's mandatory/optional second action
+    // ─── QwixxRound ───────────────────────────────────────────────────────────
+    // A turn is tracked as the dice each player can still use:
+    //   white die   – every player's optional check (or pass)
+    //   colored die – the active player's second check (or pass / penalty)
 
-    @Test
-    fun `a new round starts in the ALL phase`() {
-        val round = QwixxRound(roundNumber = 1, activePlayerIndex = 0)
-        assertEquals(QwixxRoundPhase.ALL, round.phase)
-    }
+    private fun newRound() = QwixxRound(roundNumber = 1, activePlayerIndex = 0)
 
     @Test
     fun `a new round has nobody finished yet and no active check`() {
-        val round = QwixxRound(roundNumber = 1, activePlayerIndex = 0)
+        val round = newRound()
         assertTrue(round.playersFinished.isEmpty())
         assertFalse(round.activeCheckedFirst)
+        assertFalse(round.activeSecondDone)
     }
 
     @Test
     fun `a new round has no colors locked this turn`() {
-        val round = QwixxRound(roundNumber = 1, activePlayerIndex = 0)
-        assertTrue(round.colorsLockedThisTurn.isEmpty())
+        assertTrue(newRound().colorsLockedThisTurn.isEmpty())
     }
 
     @Test
-    fun `QwixxRoundPhase only has ALL and ACTIVE_SECOND`() {
-        assertEquals(
-            listOf(QwixxRoundPhase.ALL, QwixxRoundPhase.ACTIVE_SECOND),
-            QwixxRoundPhase.entries.toList()
-        )
+    fun `every player starts with a white die, only the active one with a colored die`() {
+        val round = newRound()
+        assertTrue((0..2).all { round.hasWhiteDie(it) })
+        assertTrue(round.hasColoredDie(0))
+        assertFalse(round.hasColoredDie(1))
+        assertFalse(round.hasColoredDie(2))
+        assertFalse(round.isComplete(3))
     }
 
     @Test
-    fun `playersFinished can track any player including the active one`() {
-        val round = QwixxRound(roundNumber = 1, activePlayerIndex = 0)
-        round.playersFinished.add(round.activePlayerIndex)
-        round.playersFinished.add(1)
-        assertTrue(round.playersFinished.contains(0))
-        assertTrue(round.playersFinished.contains(1))
+    fun `a non-active player's check uses their white die`() {
+        val round = newRound()
+        round.onNumberChecked(1)
+        assertFalse(round.hasWhiteDie(1))
+        assertFalse(round.canCheckNumber(1))
+        assertFalse(round.canPass(1))
+        assertFalse(round.activeCheckedFirst)
+    }
+
+    @Test
+    fun `a non-active player can pass once`() {
+        val round = newRound()
+        assertTrue(round.pass(1))
+        assertFalse(round.hasWhiteDie(1))
+        assertFalse(round.pass(1))
+    }
+
+    @Test
+    fun `the active player can use both dice before the others act`() {
+        val round = newRound()
+        round.onNumberChecked(0)
+        assertFalse(round.hasWhiteDie(0))
+        assertTrue(round.hasColoredDie(0))
+        assertTrue(round.activeCheckedFirst)
+        assertTrue(round.canCheckNumber(0))
+
+        round.onNumberChecked(0)
+        assertFalse(round.hasColoredDie(0))
+        assertFalse(round.canCheckNumber(0))
+        // The others still have their white die
+        assertTrue(round.hasWhiteDie(1))
+        assertFalse(round.isComplete(2))
+    }
+
+    @Test
+    fun `the turn is complete once every die is used`() {
+        val round = newRound()
+        round.onNumberChecked(0)
+        round.onNumberChecked(0)
+        assertTrue(round.pass(1))
+        assertFalse(round.isComplete(3))
+        round.onNumberChecked(2)
+        assertTrue(round.isComplete(3))
+    }
+
+    @Test
+    fun `the turn is not complete while the active player still has the colored die`() {
+        val round = newRound()
+        assertTrue(round.pass(0))
+        assertTrue(round.pass(1))
+        assertFalse(round.isComplete(2))
+    }
+
+    @Test
+    fun `the active player can pass the colored die after a check`() {
+        val round = newRound()
+        round.onNumberChecked(0)
+        assertTrue(round.canPass(0))
+        assertTrue(round.pass(0))
+        assertTrue(round.activeSecondDone)
+    }
+
+    @Test
+    fun `the active player cannot pass the colored die without any check`() {
+        val round = newRound()
+        assertTrue(round.pass(0))          // white die passed
+        assertFalse(round.canPass(0))      // second action is now mandatory
+        assertFalse(round.pass(0))
+        assertTrue(round.hasColoredDie(0))
+        assertTrue(round.canCheckNumber(0))
+        assertTrue(round.canTakePenalty(0))
+    }
+
+    @Test
+    fun `a check after passing the white die uses the colored die`() {
+        val round = newRound()
+        assertTrue(round.pass(0))
+        round.onNumberChecked(0)
+        assertTrue(round.activeSecondDone)
+        assertFalse(round.activeCheckedFirst)
+        assertTrue(round.isComplete(1))
+    }
+
+    @Test
+    fun `a penalty as first action uses up both dice`() {
+        val round = newRound()
+        assertTrue(round.canTakePenalty(0))
+        assertTrue(round.takePenalty(0))
+        assertFalse(round.hasWhiteDie(0))
+        assertFalse(round.hasColoredDie(0))
+        assertFalse(round.canCheckNumber(0))
+        assertFalse(round.isComplete(2))   // the other player still has to act
+        assertTrue(round.pass(1))
+        assertTrue(round.isComplete(2))
+    }
+
+    @Test
+    fun `no penalty once the active player has checked a number`() {
+        val round = newRound()
+        round.onNumberChecked(0)
+        assertFalse(round.canTakePenalty(0))
+        assertFalse(round.takePenalty(0))
+        assertTrue(round.hasColoredDie(0))
+    }
+
+    @Test
+    fun `no penalty for non-active players or once the turn of the active player is over`() {
+        val round = newRound()
+        assertFalse(round.canTakePenalty(1))
+        assertFalse(round.takePenalty(1))
+        assertTrue(round.takePenalty(0))
+        assertFalse(round.takePenalty(0))
     }
 }
