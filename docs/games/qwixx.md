@@ -26,6 +26,9 @@
   column). Sheets are stacked in one column up to 2 players and in two columns above; everything still
   fits the screen without scrolling. The table is rebuilt whenever the container size changes (rotation
   is handled by the activity itself, `configChanges`), so the game state survives a rotation.
+- **Lock box**: tinted padlock icon (`ic_lock`), not an emoji. White on the row color once the player
+  locked the row; green (`score_text_best`) while checking the last number would lock it (5 checks, row
+  still open for the player); otherwise text color, dimmed, on the normal cell background.
 - **Name text size**: auto-sized (`TextViewCompat`, 7–14sp) to the space the name has in its layout,
   independent of the cell-based label size used for "Total".
 - **Active player**: bold name at full opacity (the others are dimmed), plus the colored die while their

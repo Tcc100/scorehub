@@ -91,6 +91,9 @@ class QwixxGameActivity : AppCompatActivity() {
         private const val DICE_PER_NAME = 2
         // Space before the name in its cell (dp)
         private const val NAME_PADDING_DP = 4
+        // Padlock icon: share of the smaller cell side, and opacity (0–255) while out of reach
+        private const val LOCK_ICON_PERCENT = 55
+        private const val LOCK_DIMMED_ALPHA = 90
         // Player names are auto-sized between these text sizes (sp) to fit their space
         private const val NAME_TEXT_MIN_SP = 7
         private const val NAME_TEXT_MAX_SP = 14
@@ -495,7 +498,7 @@ class QwixxGameActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.MATCH_PARENT, cellH)
             }
             for (number in gridRow) {
-                if (number == null) rowLayout.addView(lockCell(rowState, accentColor))
+                if (number == null) rowLayout.addView(lockCell(rowState, globallyLocked, accentColor))
                 else rowLayout.addView(numberCell(
                     playerIdx, color, number, rowState, globallyLocked, accentColor))
             }
@@ -570,16 +573,32 @@ class QwixxGameActivity : AppCompatActivity() {
         }
     }
 
-    private fun lockCell(rowState: QwixxRowState, accentColor: Int) = TextView(this).apply {
-        text = "🔒"
-        gravity = Gravity.CENTER
-        textSize = cellTextSize()
-        layoutParams = LinearLayout.LayoutParams(cellW, cellH)
-        background = bottomBorderOnly(
-            if (rowState.locked) accentColor
-            else ContextCompat.getColor(this@QwixxGameActivity, R.color.cell_never_bg))
-        alpha = if (rowState.locked) 1f else 0.35f
-    }
+    /**
+     * Lock box at the end of a color row (padlock icon, tinted):
+     *  - row locked by this player              : white on the row color, like a checked number
+     *  - checking the last number would lock it : green — the lock is within reach
+     *  - otherwise                              : text color, dimmed
+     */
+    private fun lockCell(rowState: QwixxRowState, globallyLocked: Boolean, accentColor: Int) =
+        ImageView(this).apply {
+            val lockable = !globallyLocked && rowState.canCheck(rowState.lastNumber)
+            layoutParams = LinearLayout.LayoutParams(cellW, cellH)
+            background = bottomBorderOnly(
+                if (rowState.locked) accentColor
+                else ContextCompat.getColor(this@QwixxGameActivity, R.color.score_cell_background))
+
+            val iconSize = minOf(cellW, cellH) * LOCK_ICON_PERCENT / 100
+            setPadding((cellW - iconSize) / 2, (cellH - iconSize) / 2,
+                (cellW - iconSize) / 2, (cellH - iconSize) / 2)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setImageResource(R.drawable.ic_lock)
+            setColorFilter(when {
+                rowState.locked -> Color.WHITE
+                lockable        -> ContextCompat.getColor(this@QwixxGameActivity, R.color.score_text_best)
+                else            -> ContextCompat.getColor(this@QwixxGameActivity, R.color.score_cell_text)
+            })
+            imageAlpha = if (rowState.locked || lockable) 255 else LOCK_DIMMED_ALPHA
+        }
 
     // ─── Penalty row ──────────────────────────────────────────────────────────
 
@@ -737,7 +756,7 @@ class QwixxGameActivity : AppCompatActivity() {
             for (number in rowState.numbers) {
                 line.addView(numberCell(playerIdx, color, number, rowState, globallyLocked, accent))
             }
-            line.addView(lockCell(rowState, accent))
+            line.addView(lockCell(rowState, globallyLocked, accent))
             line.addView(android.view.View(this).apply {
                 layoutParams = LinearLayout.LayoutParams(dpToPx(SECTION_BORDER_DP), cellH)
                 setBackgroundColor(ContextCompat.getColor(this@QwixxGameActivity, R.color.cell_border))
