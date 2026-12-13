@@ -77,6 +77,20 @@
     <string name="app_help_cribbage_4">La partie se termine automatiquement quand un joueur atteint 121 points.</string>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!--  HELP — Doppelkopf                                              -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <string name="help_doppelkopf_players">4 ou 5 joueurs (4 jouent chaque donne ; à 5, le donneur ne joue pas).</string>
+    <string name="help_doppelkopf_objective">Deux camps s\'affrontent : Re (les détenteurs des dames de trèfle) et Kontra. Le camp qui remporte assez de points de cartes dans ses plis gagne la donne. Un joueur peut aussi jouer en solo contre les trois autres.</string>
+    <string name="help_doppelkopf_scoring">Chaque gagnant marque la valeur de la partie, chaque perdant la perd. Un soliste gagne ou perd trois fois la valeur de la partie. Les scores sont à somme nulle entre tous les joueurs. Lors des manches Bock, la valeur de la partie est doublée.</string>
+    <string name="help_doppelkopf_end">Il n\'y a pas de limite de score : les joueurs conviennent du nombre de manches. Le total le plus élevé gagne.</string>
+    <string name="help_doppelkopf_wikipedia_url">https://fr.wikipedia.org/wiki/Doppelkopf</string>
+
+    <string name="app_help_doppelkopf_1">Appuyez sur la ligne de la manche suivante pour enregistrer une manche : cochez les gagnants (2 pour une partie normale, 1 pour un solo gagné, 3 pour un solo perdu) et saisissez la valeur de la partie avant tout doublement. Une partie à 0 point ne nécessite aucun gagnant.</string>
+    <string name="app_help_doppelkopf_2">À 5 joueurs, le donneur ne joue pas par défaut (case grisée). Faites un appui long sur la case d\'un autre joueur pour ouvrir la manche avec ce joueur au repos à sa place. La ligne de la manche suivante marque le donneur avec 🎴.</string>
+    <string name="app_help_doppelkopf_3">Cochez « Déclenche des manches Bock » (⚡) quand une manche lance des manches Bock : les manches suivantes (une par joueur) sont doublées et marquées 🐐. Un autre déclenchement ajoute des manches Bock ; le nombre restant est affiché sur la ligne de la manche suivante et dans la fenêtre de saisie.</string>
+    <string name="app_help_doppelkopf_4">Chaque case affiche les points de la manche et, en dessous, le total cumulé. Appuyez sur une manche existante pour la modifier ou la supprimer. Appuyez sur « Terminer la partie » pour enregistrer les résultats.</string>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
     <!--  HELP — Escoba                                                  -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <string name="help_escoba_players">2 joueurs.</string>

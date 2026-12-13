@@ -58,6 +58,19 @@
     <string name="cribbage_game">Cribbage</string>
     <string name="cribbage_crib_score">Crib score</string>
 
+    <!-- Doppelkopf Game -->
+    <string name="doppelkopf_game">Doppelkopf</string>
+    <string name="doppelkopf_sitting_out_player">%1$s (sitting out)</string>
+    <string name="doppelkopf_winners">Winners</string>
+    <string name="doppelkopf_game_value">Game value</string>
+    <string name="doppelkopf_game_value_hint">Points</string>
+    <string name="doppelkopf_triggers_bock">⚡ Triggers Bock rounds</string>
+    <string name="doppelkopf_bock_active">🐐 Bock round: value × 2 · Bock rounds left: %1$d</string>
+    <string name="doppelkopf_bock_doubled_value">Doubled value: %1$d</string>
+    <string name="doppelkopf_place">(%1$d)</string>
+    <string name="doppelkopf_value_error">Enter the game value</string>
+    <string name="doppelkopf_winners_error">Select 1 to 3 winners (none only for value 0)</string>
+
     <!-- Escoba Game -->
     <string name="escoba_game">Escoba</string>
     <string name="escoba_game_over_confirm">A player reached 21 points. End the game?</string>

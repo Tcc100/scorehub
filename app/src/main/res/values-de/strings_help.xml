@@ -34,4 +34,13 @@
     <string name="help_cribbage_wikipedia_url">https://de.wikipedia.org/wiki/Cribbage</string>
     <string name="help_akropolis_wikipedia_url">https://de.wikipedia.org/wiki/Akropolis_(Spiel)</string>
     <string name="help_cactus_wikipedia_url">https://de.wikipedia.org/wiki/Dutch_(Kartenspiel)</string>
+    <string name="help_doppelkopf_players">4 oder 5 Spieler (4 spielen pro Runde; zu fünft setzt der Geber aus).</string>
+    <string name="help_doppelkopf_objective">Zwei Parteien spielen gegeneinander: Re (die Besitzer der Kreuz-Damen) und Kontra. Die Partei, die genügend Augen in ihren Stichen sammelt, gewinnt das Spiel. Ein Spieler kann auch ein Solo gegen die drei anderen spielen.</string>
+    <string name="help_doppelkopf_scoring">Jeder Gewinner erhält den Spielwert, jeder Verlierer verliert ihn. Ein Solist gewinnt oder verliert den dreifachen Spielwert. Die Punkte aller Spieler ergeben zusammen null. In Bockrunden zählt der Spielwert doppelt.</string>
+    <string name="help_doppelkopf_end">Es gibt kein Punktelimit: Die Spieler vereinbaren die Anzahl der Runden. Die höchste Summe gewinnt.</string>
+    <string name="help_doppelkopf_wikipedia_url">https://de.wikipedia.org/wiki/Doppelkopf</string>
+    <string name="app_help_doppelkopf_1">Tippe auf die Zeile der nächsten Runde, um eine Runde einzutragen: Gewinner ankreuzen (2 bei einem Normalspiel, 1 bei einem gewonnenen Solo, 3 bei einem verlorenen Solo) und den Spielwert vor einer Verdopplung eingeben. Ein Spiel mit 0 Punkten braucht keinen Gewinner.</string>
+    <string name="app_help_doppelkopf_2">Zu fünft setzt standardmäßig der Geber aus (graue Zelle). Halte die Zelle eines anderen Spielers gedrückt, um die Runde mit diesem Spieler als Aussetzer zu öffnen. Die Zeile der nächsten Runde markiert den Geber mit 🎴.</string>
+    <string name="app_help_doppelkopf_3">Kreuze „Bockrunden auslösen“ (⚡) an, wenn eine Runde Bockrunden auslöst: Die nächsten Runden (eine pro Spieler) zählen doppelt und sind mit 🐐 markiert. Ein weiterer Auslöser fügt Bockrunden hinzu; die verbleibende Anzahl steht in der Zeile der nächsten Runde und im Eingabedialog.</string>
+    <string name="app_help_doppelkopf_4">Jede Zelle zeigt die Punkte der Runde und darunter den laufenden Stand. Tippe auf eine vorhandene Runde, um sie zu bearbeiten oder zu löschen. Tippe auf „Spiel abschließen“, um die Ergebnisse zu speichern.</string>
 </resources>

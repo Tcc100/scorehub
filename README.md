@@ -30,6 +30,7 @@ alt="Get it on F-Droid" height="100"/>](https://f-droid.org/en/packages/com.gith
 - Belote
 - Cactus
 - Cribbage
+- Doppelkopf
 - Escoba
 - Farkle
 - Flip7

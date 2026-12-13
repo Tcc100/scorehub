@@ -77,6 +77,20 @@
     <string name="app_help_cribbage_4">The game ends automatically when a player reaches 121 points.</string>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!--  HELP — Doppelkopf                                              -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <string name="help_doppelkopf_players">4 or 5 players (4 play each deal; with 5, the dealer sits out).</string>
+    <string name="help_doppelkopf_objective">Two parties play against each other: Re (the holders of the Queens of Clubs) and Kontra. The party that takes enough card points in tricks wins the deal. A player can also play a solo against the three others.</string>
+    <string name="help_doppelkopf_scoring">Each winner scores the game value, each loser loses it. A soloist wins or loses three times the game value. Scores are zero-sum across all players. In Bock rounds the game value is doubled.</string>
+    <string name="help_doppelkopf_end">There is no score limit: the players agree on the number of rounds. Highest total wins.</string>
+    <string name="help_doppelkopf_wikipedia_url">https://en.wikipedia.org/wiki/Doppelkopf</string>
+
+    <string name="app_help_doppelkopf_1">Tap the next round row to record a round: check the winners (2 for a normal game, 1 for a won solo, 3 for a lost solo) and enter the game value before any doubling. A game worth 0 points needs no winner.</string>
+    <string name="app_help_doppelkopf_2">With 5 players, the dealer sits out by default (grey cell). Long-press another player\'s cell to open the round with that player sitting out instead. The next round row marks the dealer with 🎴.</string>
+    <string name="app_help_doppelkopf_3">Check \"Triggers Bock rounds\" (⚡) when a round starts Bock rounds: the next rounds (one per player) are doubled and marked 🐐. Another trigger adds more Bock rounds; the number left is shown on the next round row and in the round dialog.</string>
+    <string name="app_help_doppelkopf_4">Each cell shows the points of that round and, below them, the running total. Tap an existing round to edit or delete it. Tap \"Finish game\" to save the results.</string>
+
+    <!-- ═══════════════════════════════════════════════════════════════ -->
     <!--  HELP — Escoba                                                  -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <string name="help_escoba_players">2 players.</string>

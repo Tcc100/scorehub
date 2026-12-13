@@ -34,6 +34,7 @@ object GameSymbols {
     val EGG     = s("🥚", 0xFF8D6E63)
     val BUG     = s("🐛", 0xFFEF6C00)
     val FEATHER = s("🪶", 0xFF37474F)
+    val GOAT    = s("🐐", 0xFF6D4C41)
     val BIRD    = s("🐦", 0xFF0277BD)
 
     // ── Objects ──
@@ -65,6 +66,7 @@ object GameSymbols {
     val CHEQUERED_FLAG  = s("🏁", 0xFF455A64)
     val STAR            = s("⭐", 0xFF455A64)
     val ROCK            = s("🪨", 0xFF757575)
+    val HIGH_VOLTAGE    = s("⚡", 0xFFF9A825)
     val TROPHY          = s("🏆", 0xFFC9A227)
 
     // Dark grey used for the "birds subtotal" style rows

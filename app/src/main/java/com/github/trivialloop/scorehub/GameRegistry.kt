@@ -4,6 +4,7 @@ import com.github.trivialloop.scorehub.games.akropolis.AkropolisGameActivity
 import com.github.trivialloop.scorehub.games.belote.BeloteTeamAssignmentActivity
 import com.github.trivialloop.scorehub.games.cactus.CactusGameActivity
 import com.github.trivialloop.scorehub.games.cribbage.CribbageGameActivity
+import com.github.trivialloop.scorehub.games.doppelkopf.DoppelkopfGameActivity
 import com.github.trivialloop.scorehub.games.escoba.EscobaGameActivity
 import com.github.trivialloop.scorehub.games.farkle.FarkleGameActivity
 import com.github.trivialloop.scorehub.games.flip7.Flip7GameActivity
@@ -142,6 +143,17 @@ object GameRegistry {
             gameActivityClass = CribbageGameActivity::class.java,
             minPlayers     = 2,
             maxPlayers     = 2,
+            teamMode       = false,
+            equipment      = setOf(Equipment.CARDS)
+        ),
+        GameDefinition(
+            gameType       = "doppelkopf",
+            nameEnFallback = "Doppelkopf",
+            nameResId      = R.string.doppelkopf_game,
+            iconResId      = R.drawable.ic_doppelkopf_game,
+            gameActivityClass = DoppelkopfGameActivity::class.java,
+            minPlayers     = 4,
+            maxPlayers     = 5,
             teamMode       = false,
             equipment      = setOf(Equipment.CARDS)
         ),

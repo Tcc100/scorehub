@@ -15,6 +15,7 @@ Derzeit unterstützte Spiele:
 - Akropolis
 - Dutch/Cabo/Cactus/Tamalou/Cambio
 - Cribbage
+- Doppelkopf
 - Escoba/Scopa/Besen
 - Farkle
 - Flip 7

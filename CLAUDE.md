@@ -46,7 +46,7 @@ app/src/main/java/com/github/trivialloop/scorehub/
 │   ├── PlayersColors.kt             # Available color palette
 │   └── backup/                      # Backup export / import (models, serializer, merge planner, repository)
 ├── games/
-│   ├── akropolis/  belote/  cactus/  cribbage/  escoba/  farkle/  flip7/
+│   ├── akropolis/  belote/  cactus/  cribbage/  doppelkopf/  escoba/  farkle/  flip7/
 │   ├── freegame/  hanginggardens/  harmonies/  ligretto/  oh_hell/  qwixx/
 │   ├── scrabble/  sevenwonders/  skyjo/  tarot/  tickettoride/  wingspan/
 │   └── yahtzee/

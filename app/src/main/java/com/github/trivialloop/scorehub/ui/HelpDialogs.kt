@@ -78,6 +78,14 @@ object HelpDialogs {
             wikipediaUrl = context.getString(R.string.help_cribbage_wikipedia_url)
         )
 
+        "doppelkopf" -> GameHelp(
+            players      = context.getString(R.string.help_doppelkopf_players),
+            objective    = context.getString(R.string.help_doppelkopf_objective),
+            scoring      = context.getString(R.string.help_doppelkopf_scoring),
+            endCondition = context.getString(R.string.help_doppelkopf_end),
+            wikipediaUrl = context.getString(R.string.help_doppelkopf_wikipedia_url)
+        )
+
         "escoba" -> GameHelp(
             players      = context.getString(R.string.help_escoba_players),
             objective    = context.getString(R.string.help_escoba_objective),
@@ -229,6 +237,13 @@ object HelpDialogs {
             context.getString(R.string.app_help_cribbage_2),
             context.getString(R.string.app_help_cribbage_3),
             context.getString(R.string.app_help_cribbage_4)
+        ))
+
+        "doppelkopf" -> AppHelp(listOf(
+            context.getString(R.string.app_help_doppelkopf_1),
+            context.getString(R.string.app_help_doppelkopf_2),
+            context.getString(R.string.app_help_doppelkopf_3),
+            context.getString(R.string.app_help_doppelkopf_4)
         ))
 
         "escoba" -> AppHelp(listOf(

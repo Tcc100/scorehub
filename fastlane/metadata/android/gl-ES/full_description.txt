@@ -16,6 +16,7 @@ Xogos compatibles actualmente:
 - Belote
 - Cactus
 - Cribbage
+- Doppelkopf
 - Escoba
 - Farkle
 - Flip7

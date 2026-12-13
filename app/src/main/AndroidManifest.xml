@@ -83,6 +83,12 @@
 
 
         <activity
+            android:name=".games.doppelkopf.DoppelkopfGameActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+
+
+
+        <activity
             android:name=".games.escoba.EscobaGameActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
 

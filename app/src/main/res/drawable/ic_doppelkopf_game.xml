@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Doppelkopf: the two Queens of Clubs on a green card table -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <!-- Table -->
+    <path
+        android:fillColor="#FF2E7D32"
+        android:pathData="M0,0h64v64h-64z" />
+
+    <!-- Back card -->
+    <group
+        android:pivotX="26"
+        android:pivotY="34"
+        android:rotation="-12">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FF9E9E9E"
+            android:strokeWidth="1"
+            android:pathData="M13,12h26a3,3 0 0 1 3,3v38a3,3 0 0 1 -3,3h-26a3,3 0 0 1 -3,-3v-38a3,3 0 0 1 3,-3z" />
+        <!-- Club -->
+        <path
+            android:fillColor="#FF212121"
+            android:pathData="M21.5,24a4.5,4.5 0 1 0 9.0,0a4.5,4.5 0 1 0 -9.0,0z M16.5,31a4.5,4.5 0 1 0 9.0,0a4.5,4.5 0 1 0 -9.0,0z M26.5,31a4.5,4.5 0 1 0 9.0,0a4.5,4.5 0 1 0 -9.0,0z M23,29a3,3 0 1 0 6,0a3,3 0 1 0 -6,0z M24.5,31l-2.5,9h8l-2.5,-9z" />
+    </group>
+
+    <!-- Front card -->
+    <group
+        android:pivotX="38"
+        android:pivotY="34"
+        android:rotation="12">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FF9E9E9E"
+            android:strokeWidth="1"
+            android:pathData="M25,12h26a3,3 0 0 1 3,3v38a3,3 0 0 1 -3,3h-26a3,3 0 0 1 -3,-3v-38a3,3 0 0 1 3,-3z" />
+        <!-- Club -->
+        <path
+            android:fillColor="#FF212121"
+            android:pathData="M33.5,24a4.5,4.5 0 1 0 9.0,0a4.5,4.5 0 1 0 -9.0,0z M28.5,31a4.5,4.5 0 1 0 9.0,0a4.5,4.5 0 1 0 -9.0,0z M38.5,31a4.5,4.5 0 1 0 9.0,0a4.5,4.5 0 1 0 -9.0,0z M35,29a3,3 0 1 0 6,0a3,3 0 1 0 -6,0z M36.5,31l-2.5,9h8l-2.5,-9z" />
+        <!-- Q -->
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF212121"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:pathData="M34,46a4,4.5 0 1 0 8,0a4,4.5 0 1 0 -8,0z M39.5,49l3,3" />
+    </group>
+</vector>

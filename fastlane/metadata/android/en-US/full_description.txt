@@ -16,6 +16,7 @@ Currently supported games:
 - Belote
 - Cactus
 - Cribbage
+- Doppelkopf
 - Escoba
 - Farkle
 - Flip7
