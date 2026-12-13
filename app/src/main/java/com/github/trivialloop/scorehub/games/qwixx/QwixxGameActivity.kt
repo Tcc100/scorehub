@@ -1,6 +1,7 @@
 package com.github.trivialloop.scorehub.games.qwixx
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -12,6 +13,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +21,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.github.trivialloop.scorehub.R
 import com.github.trivialloop.scorehub.data.AppDatabase
@@ -44,6 +47,13 @@ class QwixxGameActivity : AppCompatActivity() {
     // Cell dimensions in px — computed from screen size
     private var cellW: Int = 0   // width of one cell  (varies with player count)
     private var cellH: Int = 0   // height of one cell (fills screen vertically)
+
+    // True when the table is laid out for landscape: one sheet per player, every color on a
+    // single unwrapped line (set by computeCellSize, together with the cell dimensions)
+    private var landscape = false
+
+    // True while the system bars and the toolbar are hidden to give the grid the whole screen
+    private var fullscreen = false
 
     companion object {
         const val GAME_TYPE = "qwixx"
@@ -80,6 +90,18 @@ class QwixxGameActivity : AppCompatActivity() {
         private const val CELLS_PER_PLAYER = 3
         // 4 dividers between color blocks + 1 before penalty + 1 before total... = 5
         private const val SECTION_DIVIDERS = 5
+
+        // ── Landscape: one sheet per player, each color on one line ──
+        // A color line is 11 numbers + lock + 1 penalty box
+        private const val LANDSCAPE_LINE_CELLS = 13
+        // A sheet is 1 header line (name + total) + 4 color lines
+        private const val LANDSCAPE_SHEET_LINES = 5
+        // Width of the total cell in the header line, in cells
+        private const val LANDSCAPE_TOTAL_CELLS = 2
+        // Color strip at the start of each color line (dp)
+        private const val LANDSCAPE_SWATCH_DP = 8
+        // Up to this many players the sheets are stacked in one column, above in two
+        private const val LANDSCAPE_SINGLE_COLUMN_MAX_PLAYERS = 2
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -129,10 +151,16 @@ class QwixxGameActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = getString(R.string.qwixx_game)
 
-        binding.scoreTableContainer.post { computeCellSize(); buildTable() }
+        // Rebuild whenever the available space changes (first layout, rotation)
+        binding.scoreTableContainer.addOnLayoutChangeListener { v, l, t, r, b, oldL, oldT, oldR, oldB ->
+            if (r - l != oldR - oldL || b - t != oldB - oldT) {
+                v.post { computeCellSize(); buildTable() }
+            }
+        }
 
         onBackPressedDispatcher.addCallback(this) {
-            showQuitGameDialog()
+            // The toolbar is hidden in full screen, so back is the way out of it
+            if (fullscreen) setFullscreen(false) else showQuitGameDialog()
         }
     }
 
@@ -141,6 +169,16 @@ class QwixxGameActivity : AppCompatActivity() {
     private fun computeCellSize() {
         val w = binding.scoreTableContainer.width
         val h = binding.scoreTableContainer.height
+
+        landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (landscape) {
+            // Sheets separated (and surrounded) by thick player borders
+            val sheetW = (w - dpToPx(PLAYER_BORDER_DP) * (landscapeSheetColumns() + 1)) / landscapeSheetColumns()
+            val sheetH = (h - dpToPx(PLAYER_BORDER_DP) * (landscapeSheetRows() + 1)) / landscapeSheetRows()
+            cellW = (sheetW - dpToPx(LANDSCAPE_SWATCH_DP) - dpToPx(SECTION_BORDER_DP)) / LANDSCAPE_LINE_CELLS
+            cellH = sheetH / LANDSCAPE_SHEET_LINES
+            return
+        }
 
         val nPlayers   = gameState.players.size
         // Total cell-columns = 1 label + nPlayers * CELLS_PER_PLAYER
@@ -166,6 +204,11 @@ class QwixxGameActivity : AppCompatActivity() {
         if (cellW == 0 || cellH == 0) return
         val container = binding.scoreTableContainer
         container.removeAllViews()
+
+        if (landscape) {
+            container.addView(buildLandscapeTable())
+            return
+        }
 
         val mainRow = LinearLayout(this).apply {
             orientation  = LinearLayout.HORIZONTAL
@@ -428,27 +471,154 @@ class QwixxGameActivity : AppCompatActivity() {
         }
 
         for (penaltyIdx in PENALTY_ROW) {
-            val isChecked = penaltyIdx < penaltyCount
-            val canCheck  = canAdd && penaltyIdx == penaltyCount
-            val bgColor   = when {
-                isChecked -> ROW_COLOR_PENALTY
-                canCheck  -> ContextCompat.getColor(this, R.color.cell_editable_bg)
-                else      -> ContextCompat.getColor(this, R.color.score_cell_background)
-            }
-            rowLayout.addView(TextView(this).apply {
-                text = "✗"
-                gravity = Gravity.CENTER
-                textSize = cellTextSize()
-                setTypeface(null, if (isChecked) Typeface.BOLD else Typeface.NORMAL)
-                layoutParams = LinearLayout.LayoutParams(penaltyW, cellH)
-                background = bottomBorderOnly(bgColor)
-                setTextColor(
-                    if (isChecked) Color.WHITE
-                    else ContextCompat.getColor(this@QwixxGameActivity, R.color.score_cell_text))
-                if (canCheck) setOnClickListener { onPenaltyChecked(playerIdx) }
-            })
+            rowLayout.addView(penaltyCell(playerIdx, penaltyIdx, penaltyCount, canAdd, penaltyW))
         }
         return rowLayout
+    }
+
+    private fun penaltyCell(
+        playerIdx: Int,
+        penaltyIdx: Int,
+        penaltyCount: Int,
+        canAdd: Boolean,
+        width: Int
+    ): TextView {
+        val isChecked = penaltyIdx < penaltyCount
+        val canCheck  = canAdd && penaltyIdx == penaltyCount
+        val bgColor   = when {
+            isChecked -> ROW_COLOR_PENALTY
+            canCheck  -> ContextCompat.getColor(this, R.color.cell_editable_bg)
+            else      -> ContextCompat.getColor(this, R.color.score_cell_background)
+        }
+        return TextView(this).apply {
+            text = "✗"
+            gravity = Gravity.CENTER
+            textSize = cellTextSize()
+            setTypeface(null, if (isChecked) Typeface.BOLD else Typeface.NORMAL)
+            layoutParams = LinearLayout.LayoutParams(width, cellH)
+            background = bottomBorderOnly(bgColor)
+            setTextColor(
+                if (isChecked) Color.WHITE
+                else ContextCompat.getColor(this@QwixxGameActivity, R.color.score_cell_text))
+            if (canCheck) setOnClickListener { onPenaltyChecked(playerIdx) }
+        }
+    }
+
+    // ─── Landscape: one sheet per player, every color on one line ─────────────
+
+    /** Sheets side by side: one column up to 2 players, two columns above. */
+    private fun landscapeSheetColumns(): Int =
+        if (gameState.players.size <= LANDSCAPE_SINGLE_COLUMN_MAX_PLAYERS) 1 else 2
+
+    private fun landscapeSheetRows(): Int =
+        (gameState.players.size + landscapeSheetColumns() - 1) / landscapeSheetColumns()
+
+    private fun landscapeSheetWidthPx(): Int =
+        dpToPx(LANDSCAPE_SWATCH_DP) + LANDSCAPE_LINE_CELLS * cellW + dpToPx(SECTION_BORDER_DP)
+
+    private fun buildLandscapeTable(): LinearLayout {
+        val table = LinearLayout(this).apply {
+            orientation  = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val columns = landscapeSheetColumns()
+        val tableW  = columns * landscapeSheetWidthPx() + (columns + 1) * dpToPx(PLAYER_BORDER_DP)
+
+        table.addView(horizontalPlayerBorderView(tableW))
+        for (rowPlayers in gameState.players.indices.chunked(columns)) {
+            val sheetRow = LinearLayout(this).apply {
+                orientation  = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(tableW, LANDSCAPE_SHEET_LINES * cellH)
+                isBaselineAligned = false
+            }
+            sheetRow.addView(playerBorderView())
+            for (slot in 0 until columns) {
+                val playerIdx = rowPlayers.getOrNull(slot)
+                sheetRow.addView(
+                    if (playerIdx != null) buildLandscapeSheet(playerIdx) else emptyLandscapeSheet())
+                sheetRow.addView(playerBorderView())
+            }
+            table.addView(sheetRow)
+            table.addView(horizontalPlayerBorderView(tableW))
+        }
+        return table
+    }
+
+    private fun horizontalPlayerBorderView(width: Int) = android.view.View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(width, dpToPx(PLAYER_BORDER_DP))
+        setBackgroundColor(ContextCompat.getColor(this@QwixxGameActivity, R.color.header_cell_background))
+    }
+
+    /** Placeholder for the unused slot of the last line (odd number of players). */
+    private fun emptyLandscapeSheet() = android.view.View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            landscapeSheetWidthPx(), LinearLayout.LayoutParams.MATCH_PARENT)
+        setBackgroundColor(ContextCompat.getColor(this@QwixxGameActivity, R.color.header_cell_background))
+    }
+
+    /**
+     * One player's sheet:
+     *  - header line: name (tap = pass, as in portrait) and total
+     *  - one line per color: color strip, the 11 numbers, the lock, then one penalty box
+     *    (the 4 penalty boxes form the last column, top to bottom)
+     */
+    private fun buildLandscapeSheet(playerIdx: Int): LinearLayout {
+        val player   = gameState.players[playerIdx]
+        val isActive = playerIdx == gameState.activePlayerIndex
+        val canAddPenalty = canPlayerAddPenalty(playerIdx)
+
+        val sheet = LinearLayout(this).apply {
+            orientation  = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                landscapeSheetWidthPx(), LinearLayout.LayoutParams.MATCH_PARENT)
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation  = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, cellH)
+            isBaselineAligned = false
+        }
+        header.addView(nameCell(player, isActive, playerIdx).apply {
+            layoutParams = LinearLayout.LayoutParams(0, cellH, 1f)
+        })
+        header.addView(totalCell(player).apply {
+            layoutParams = LinearLayout.LayoutParams(LANDSCAPE_TOTAL_CELLS * cellW, cellH)
+        })
+        sheet.addView(header)
+
+        listOf(
+            QwixxColor.RED    to ROW_COLOR_RED,
+            QwixxColor.YELLOW to ROW_COLOR_YELLOW,
+            QwixxColor.GREEN  to ROW_COLOR_GREEN,
+            QwixxColor.BLUE   to ROW_COLOR_BLUE
+        ).forEachIndexed { lineIdx, (color, accent) ->
+            val rowState       = player.rowState(color)
+            val globallyLocked = isColorLockedForPlayer(playerIdx, color)
+
+            val line = LinearLayout(this).apply {
+                orientation  = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, cellH)
+                isBaselineAligned = false
+            }
+            line.addView(android.view.View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dpToPx(LANDSCAPE_SWATCH_DP), cellH)
+                setBackgroundColor(accent)
+            })
+            for (number in rowState.numbers) {
+                line.addView(numberCell(playerIdx, color, number, rowState, globallyLocked, accent))
+            }
+            line.addView(lockCell(rowState, accent))
+            line.addView(android.view.View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dpToPx(SECTION_BORDER_DP), cellH)
+                setBackgroundColor(ContextCompat.getColor(this@QwixxGameActivity, R.color.cell_border))
+            })
+            line.addView(penaltyCell(playerIdx, PENALTY_ROW[lineIdx], player.penalties, canAddPenalty, cellW))
+            sheet.addView(line)
+        }
+        return sheet
     }
 
     // ─── Total cell ───────────────────────────────────────────────────────────
@@ -632,11 +802,14 @@ class QwixxGameActivity : AppCompatActivity() {
         return Color.argb(255, r, g, b)
     }
 
+    /** Cell dimension the text sizes derive from: in landscape the flat cells limit them too. */
+    private fun textBasisPx(): Int = if (landscape) minOf(cellW, cellH * 3 / 2) else cellW
+
     private fun cellTextSize(): Float =
-        (cellW / resources.displayMetrics.density * 0.30f).coerceIn(7f, 14f)
+        (textBasisPx() / resources.displayMetrics.density * 0.30f).coerceIn(7f, 14f)
 
     private fun labelTextSize(): Float =
-        (cellW / resources.displayMetrics.density * 0.27f).coerceIn(6f, 12f)
+        (textBasisPx() / resources.displayMetrics.density * 0.27f).coerceIn(6f, 12f)
 
     private fun dpToPx(dp: Int): Int = (dp * resources.displayMetrics.density).toInt()
 
@@ -658,8 +831,30 @@ class QwixxGameActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
             android.R.id.home -> { showQuitGameDialog(); true }
+            R.id.action_fullscreen -> { setFullscreen(true); true }
             R.id.action_help -> { HelpDialogs.showAppHelp(this, GAME_TYPE); true }
             else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    // ─── Full screen ──────────────────────────────────────────────────────────
+
+    /**
+     * Hides (or restores) the system bars and the toolbar. The grid is rebuilt for the new size
+     * by the layout listener of the table container. Left with the back button/gesture.
+     */
+    private fun setFullscreen(enabled: Boolean) {
+        fullscreen = enabled
+        val controller = WindowCompat.getInsetsController(window, binding.root)
+        if (enabled) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            binding.appBarLayout.visibility = android.view.View.GONE
+            Toast.makeText(this, R.string.qwixx_fullscreen_exit_hint, Toast.LENGTH_SHORT).show()
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+            binding.appBarLayout.visibility = android.view.View.VISIBLE
         }
     }
 }

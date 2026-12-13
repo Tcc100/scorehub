@@ -109,6 +109,8 @@
 
     <!-- Qwixx -->
     <string name="qwixx_game">Qwixx</string>
+    <string name="qwixx_fullscreen">Full screen</string>
+    <string name="qwixx_fullscreen_exit_hint">Go back to leave full screen</string>
 
     <!-- Scrabble Game -->
     <string name="scrabble_game">Scrabble</string>

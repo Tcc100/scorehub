@@ -70,6 +70,8 @@
 
     <!-- Qwixx -->
     <string name="qwixx_game">Qwixx</string>
+    <string name="qwixx_fullscreen">Vollbild</string>
+    <string name="qwixx_fullscreen_exit_hint">Zurück, um das Vollbild zu verlassen</string>
 
     <!-- Skyjo Game -->
     <string name="skyjo_game">Skyjo</string>
