@@ -5,6 +5,10 @@
     <string name="quit_game_message">Sind Sie sicher, dass Sie das Spiel beenden möchten? Das Spiel wird nicht gespeichert.</string>
     <string name="total">Summe</string>
     <string name="game_over_title">Ist das Spiel vorbei?</string>
+    <string name="finish_game">Spiel abschließen</string>
+    <string name="finish_game_title">Spiel abschließen?</string>
+    <string name="finish_game_message">Dadurch werden alle Punkte gesperrt und die Ergebnisse gespeichert. Fortfahren?</string>
+    <string name="edit_entry">Bearbeiten (aktuell %1$d)</string>
     <string name="game_complete">Spiel vollständig?</string>
     <string name="game_complete_message">Sind alle Scores eingetragen und ist das Spiel beendet?</string>
     <string name="round_title">Runde %1$d</string>

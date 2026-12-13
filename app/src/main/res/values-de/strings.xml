@@ -41,7 +41,7 @@
     <string name="no">Nein</string>
     <string name="ok">OK</string>
     <string name="cancel">Abbrechen</string>
-    <string name="add">Zufügen</string>
+    <string name="add">Hinzufügen</string>
     <string name="about_title">Über</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_github_button">Ansehen auf GitHub</string>
@@ -57,7 +57,7 @@
 
     <!-- Player Selection -->
     <string name="selected_players">Gewählte Spieler</string>
-    <string name="add_player">Spieler zufügen</string>
+    <string name="add_player">Spieler hinzufügen</string>
     <string name="player_name">Spielername</string>
     <string name="enter_player_name">Spielername eingeben</string>
     <string name="select_color">Wähle Farbe</string>
@@ -65,7 +65,7 @@
     <string name="start_game">Spiel starten</string>
     <string name="player_name_already_exists">Ein Spieler mit diesem Namen bereits vorhanden</string>
     <string name="player_name_empty">Spielername kann nicht leer sein</string>
-    <string name="player_added">Spieler %1$s zugefügt</string>
+    <string name="player_added">Spieler %1$s hinzugefügt</string>
     <string name="player_updated">Spieler %1$s aktualisiert</string>
     <string name="player_deleted">Spieler %1$s gelöscht</string>
     <string name="player_count_min_error">Mindestens %1$d Spieler benötigt (max. %2$d)</string>
@@ -77,6 +77,8 @@
 
     <!-- Statistics -->
     <string name="general_statistics">Allgemeine Statistik</string>
+    <string name="general_stats_tab_games">Nach Spiel</string>
+    <string name="general_stats_tab_players">Nach Spieler</string>
     <string name="game_statistics">Spiel-Statistik</string>
     <string name="top_20">Top 20</string>
     <string name="best_score_label">Bester Score</string>
@@ -88,4 +90,25 @@
     <string name="best_score_short">Bester: %1$d</string>
     <string name="worst_score_short">Schlechtester: %1$d</string>
     <string name="wins">Gewinne</string>
+
+    <!-- Score sheets -->
+    <string name="score_sheets_title">Spielzettel</string>
+    <string name="score_sheets_empty">Keine Spielzettel gespeichert.\nBeendete Spiele werden hier aufbewahrt.</string>
+    <string name="score_sheets_empty_game">Keine Spielzettel für dieses Spiel gespeichert.\nBeendete Spiele werden hier aufbewahrt.</string>
+    <string name="score_sheets_setting_title">Aufbewahrte Spielzettel pro Spiel</string>
+    <string name="score_sheets_setting_hint">Bewahrt ein Bild der Endtabelle beendeter Spiele auf (je etwa 15–40 KB). Ist das Limit erreicht, wird der älteste Spielzettel dieses Spiels gelöscht. Ein niedrigeres Limit greift, sobald das nächste Spiel gespeichert wird.</string>
+    <string name="score_sheets_limit_none">Deaktiviert</string>
+    <string name="score_sheets_limit_unlimited">Unbegrenzt</string>
+    <string name="score_sheet_delete">Diesen Spielzettel löschen</string>
+    <string name="score_sheet_delete_message">Dieser Spielzettel wird endgültig gelöscht. Die Spielstatistiken sind davon nicht betroffen.</string>
+    <string name="score_sheet_deleted">Spielzettel gelöscht</string>
+    <string name="score_sheets_disabled">Spielzettel sind deaktiviert.\nAktiviere sie in den Einstellungen.</string>
+    <string name="score_sheets_size">Belegter Speicher: %1$s</string>
+    <string name="score_sheets_delete_all">Alle Spielzettel löschen</string>
+    <string name="score_sheets_delete_all_message">Alle gespeicherten Spielzettel werden endgültig gelöscht. Die Spielstatistiken sind davon nicht betroffen.</string>
+    <string name="score_sheet_position">%1$d / %2$d</string>
+    <string name="score_sheet_previous">Zurück</string>
+    <string name="score_sheet_next">Weiter</string>
+    <string name="filter_all_games">Alle Spiele</string>
+    <string name="filter_all_players">Alle Spieler</string>
 </resources>

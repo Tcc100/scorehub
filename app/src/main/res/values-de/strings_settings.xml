@@ -10,4 +10,55 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <string name="keep_screen_on">Bildschirm eingeschaltet lassen</string>
+    <string name="keep_screen_on_hint">Verhindert, dass sich der Bildschirm ausschaltet und sperrt, solange ScoreHub geöffnet ist.</string>
+
+    <!-- Backup -->
+    <string name="backup_section_title">Datensicherung (Beta)</string>
+    <string name="backup_beta_notice">Diese Funktion befindet sich in der Beta-Phase. Exportiere vor jedem Import eine Sicherung, damit du zurückkehren kannst, falls etwas schiefgeht.</string>
+    <string name="backup_export">Daten exportieren</string>
+    <string name="backup_import">Daten importieren</string>
+    <string name="backup_export_success">Sicherung exportiert</string>
+    <string name="backup_export_error">Export fehlgeschlagen: %1$s</string>
+
+    <!-- Backup — Errors -->
+    <string name="backup_error_not_backup">Diese Datei ist keine ScoreHub-Sicherung.</string>
+    <string name="backup_error_newer_version">Diese Sicherung wurde mit einer neueren Version von ScoreHub erstellt. Aktualisiere die App, um sie zu importieren.</string>
+    <string name="backup_error_unknown_games">Diese Sicherung enthält Spiele, die diese Version nicht kennt (%1$s). Aktualisiere die App, um sie zu importieren.</string>
+    <string name="backup_error_malformed">Die Sicherungsdatei ist beschädigt oder unvollständig.</string>
+    <string name="backup_error_read">Die Datei kann nicht gelesen werden.</string>
+    <string name="backup_error_generic">Import fehlgeschlagen: %1$s</string>
+
+    <!-- Backup — Import choice -->
+    <string name="backup_import_choice_title">Sicherung importieren</string>
+    <string name="backup_import_choice_message">Dein Gerät enthält bereits Daten. Wie möchtest du importieren?\n\n• Zusammenführen: fügt die neuen Spiele der Sicherung hinzu und lässt dich Spieler verknüpfen.\n• Überschreiben: ersetzt alles durch die Sicherung.\n\nBeta: Exportiere zuerst eine Sicherung, damit du bei Bedarf zurückkehren kannst.</string>
+    <string name="backup_merge">Zusammenführen</string>
+    <string name="backup_overwrite">Überschreiben</string>
+    <string name="backup_overwrite_confirm_title">Alle Daten überschreiben?</string>
+    <string name="backup_overwrite_confirm_message">Alle aktuellen Spieler und Spiele werden endgültig durch den Inhalt der Sicherung ersetzt. Das kann nicht rückgängig gemacht werden.\n\nWenn du dir nicht sicher bist, brich ab und exportiere zuerst eine Sicherung.</string>
+    <string name="backup_import_done">Sicherung importiert: %1$d Spieler, %2$d Spiele</string>
+
+    <!-- Backup — Merge screen -->
+    <string name="backup_merge_title">Sicherung zusammenführen</string>
+    <string name="backup_section_players">Spieler</string>
+    <string name="backup_section_new_games">Neue Spiele (%1$d)</string>
+    <string name="backup_section_present_games">Bereits vorhanden, ignoriert (%1$d)</string>
+    <string name="backup_no_games">Keine</string>
+    <string name="backup_match_same_uuid">Gleiche Identität (übereinstimmende UUID)</string>
+    <string name="backup_match_linked_uuid">Verknüpfte Identität (frühere Verknüpfung)</string>
+    <string name="backup_ambiguous">Dieser Spieler teilt eine Identität mit mehreren Spielern oder konkurriert mit einem anderen importierten Spieler. Wähle manuell.</string>
+    <string name="backup_choice_undecided">— Auswählen —</string>
+    <string name="backup_choice_new">Neuer Spieler</string>
+    <string name="backup_choice_link">Mit %1$s verknüpfen</string>
+    <string name="backup_choice_link_same_name">Mit %1$s verknüpfen (gleicher Name)</string>
+    <string name="backup_name_hint">Spielername</string>
+    <string name="backup_players_left">Noch zu konfigurierende Spieler: %1$d</string>
+    <string name="backup_import_button">Importieren</string>
+    <string name="backup_merge_done">Zusammenführung abgeschlossen: %1$d neue Spiele, %2$d neue Spieler</string>
+
+    <!-- Backup — Validation issues -->
+    <string name="backup_issue_unknown_local">Dieser Spieler existiert nicht mehr</string>
+    <string name="backup_issue_local_used">Dieser Spieler ist bereits mit einem anderen importierten Spieler verknüpft</string>
+    <string name="backup_issue_name_too_long">Name zu lang (maximal 20 Zeichen)</string>
+    <string name="backup_issue_name_taken">Dieser Name wird bereits verwendet</string>
 </resources>
