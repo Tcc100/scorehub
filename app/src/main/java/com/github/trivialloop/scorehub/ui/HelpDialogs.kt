@@ -298,7 +298,8 @@ object HelpDialogs {
             context.getString(R.string.app_help_qwixx_1),
             context.getString(R.string.app_help_qwixx_2),
             context.getString(R.string.app_help_qwixx_3),
-            context.getString(R.string.app_help_qwixx_4)
+            context.getString(R.string.app_help_qwixx_4),
+            context.getString(R.string.app_help_qwixx_5)
         ))
 
         "scrabble" -> AppHelp(listOf(

@@ -26,6 +26,11 @@ data class QwixxRowState(
     /** True once the lock checkbox is checked (last number + >= 5 others checked). */
     var locked: Boolean = false
 ) {
+    companion object {
+        /** Checks needed in a row before its last number (and with it the lock) can be checked. */
+        const val MIN_CHECKS_BEFORE_LAST = 5
+    }
+
     /** Ordered sequence of numbers for this row. */
     val numbers: List<Int>
         get() = if (color == QwixxColor.RED || color == QwixxColor.YELLOW)
@@ -57,7 +62,26 @@ data class QwixxRowState(
         val lastCheckedIdx = checked.mapNotNull { seq.indexOf(it).takeIf { i -> i >= 0 } }.maxOrNull() ?: -1
         if (idx < lastCheckedIdx) return false
         // Last number requires at least 5 others checked
-        if (number == lastNumber && checked.size < 5) return false
+        if (number == lastNumber && checked.size < MIN_CHECKS_BEFORE_LAST) return false
+        return true
+    }
+
+    /**
+     * Correction: flips [number] between checked and unchecked, ignoring the order rule.
+     * The lock follows the last number (checked → locked, unchecked → unlocked).
+     *
+     * The last number still needs [MIN_CHECKS_BEFORE_LAST] other checks to be checked. Once it is
+     * checked it stays so, even if a later correction brings the others below that count.
+     *
+     * Returns false if nothing changed: [number] is not part of this row, or it is the last
+     * number and too few others are checked.
+     */
+    fun toggle(number: Int): Boolean {
+        if (number !in numbers) return false
+        val isChecked = checked.contains(number)
+        if (number == lastNumber && !isChecked && checked.size < MIN_CHECKS_BEFORE_LAST) return false
+        if (isChecked) checked.remove(number) else checked.add(number)
+        if (number == lastNumber) locked = !isChecked
         return true
     }
 
@@ -100,7 +124,20 @@ data class QwixxPlayerState(
     /** Number of penalty boxes checked (0..4). Each costs 5 points. */
     var penalties: Int = 0
 ) {
+    companion object {
+        const val MAX_PENALTIES = 4
+    }
+
     fun rowState(color: QwixxColor) = rows[color]!!
+
+    /**
+     * Correction: flips penalty box [penaltyIdx] (0-based). A checked box removes one penalty,
+     * an unchecked one adds one (up to [MAX_PENALTIES]).
+     */
+    fun togglePenalty(penaltyIdx: Int) {
+        if (penaltyIdx < penalties) penalties--
+        else if (penalties < MAX_PENALTIES) penalties++
+    }
 
     /** Total score: sum of color rows minus penalties. */
     fun totalScore(): Int {
@@ -202,6 +239,7 @@ data class QwixxLockState(
 ) {
     fun isLocked(color: QwixxColor) = lockedColors.contains(color)
     fun lock(color: QwixxColor) { lockedColors.add(color) }
+    fun unlock(color: QwixxColor) { lockedColors.remove(color) }
     fun lockCount() = lockedColors.size
 }
 
@@ -215,6 +253,25 @@ data class QwixxGameState(
     var activePlayerIndex: Int = 0,
     var isOver: Boolean = false
 ) {
+    /**
+     * Correction: flips [number] in [color] for player [playerIdx] without touching the turn
+     * (dice, active player). The global lock of [color] is re-derived from the players' rows:
+     * locked if anybody has locked the row, open again otherwise.
+     */
+    fun toggleNumber(playerIdx: Int, color: QwixxColor, number: Int) {
+        if (!players[playerIdx].rowState(color).toggle(number)) return
+        if (players.any { it.rowState(color).locked }) {
+            if (!lockState.isLocked(color)) {
+                lockState.lock(color)
+                // Locked during this turn: players who have not acted yet may still follow
+                currentRound?.colorsLockedThisTurn?.add(color)
+            }
+        } else {
+            lockState.unlock(color)
+            currentRound?.colorsLockedThisTurn?.remove(color)
+        }
+    }
+
     /**
      * Returns true if the game-ending condition is met:
      * - 4 penalty boxes are checked by any single player, OR

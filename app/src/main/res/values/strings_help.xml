@@ -200,6 +200,7 @@
     <string name="app_help_qwixx_2">Tap a number to cross it off: this uses up the white die first, then the colored one. Tap a name to pass that player\'s next die. Players can act in any order; the active player may use both dice right away.</string>
     <string name="app_help_qwixx_3">The active player must cross at least one number: without any cross, the colored die cannot be passed — cross a number or take a penalty ✗. A penalty can also be taken right away; it uses up both dice. The turn moves on once no dice are left.</string>
     <string name="app_help_qwixx_4">The game ends automatically when 4 penalties are reached by any player or 2 colors are locked. Highest total wins.</string>
+    <string name="app_help_qwixx_5">Made a mistake? Long-press a number or a penalty box to switch it on or off without affecting the turn.</string>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <!--  HELP — Scrabble                                                -->

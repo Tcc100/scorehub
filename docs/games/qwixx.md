@@ -36,3 +36,10 @@
 - **Full screen**: the game menu has a full-screen button next to help (the one exception to "game menus
   contain only the help item"). It hides the system bars and the toolbar so the grid gets the whole
   screen; back (button or gesture) leaves full screen again instead of opening the quit dialog.
+- **Corrections**: a long press on a number or a penalty box flips it without touching the turn (dice,
+  active player) and without rule checks: numbers (`QwixxGameState.toggleNumber`, the global color lock
+  is re-derived from the players' rows) and penalty boxes (`QwixxPlayerState.togglePenalty`). The lock
+  box is display only: it follows the row's last number, so correct that number instead. The last number
+  keeps its rule under correction: it can only be switched on with 5 other checks in the row
+  (`MIN_CHECKS_BEFORE_LAST`); once on, it is not reset when a later correction leaves fewer than 5. The end condition is still only evaluated when a turn completes.
+  Disabled once the game is over.

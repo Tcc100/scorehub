@@ -570,6 +570,7 @@ class QwixxGameActivity : AppCompatActivity() {
             })
             alpha = if (isSkipped) 0.4f else 1f
             if (canCheck) setOnClickListener { onNumberChecked(playerIdx, color, number) }
+            setCorrectionLongClick { gameState.toggleNumber(playerIdx, color, number) }
         }
     }
 
@@ -578,6 +579,7 @@ class QwixxGameActivity : AppCompatActivity() {
      *  - row locked by this player              : white on the row color, like a checked number
      *  - checking the last number would lock it : green — the lock is within reach
      *  - otherwise                              : text color, dimmed
+     * Display only: the lock follows the row's last number and has no tap or long press of its own.
      */
     private fun lockCell(rowState: QwixxRowState, globallyLocked: Boolean, accentColor: Int) =
         ImageView(this).apply {
@@ -647,6 +649,7 @@ class QwixxGameActivity : AppCompatActivity() {
                 if (isChecked) Color.WHITE
                 else ContextCompat.getColor(this@QwixxGameActivity, R.color.score_cell_text))
             if (canCheck) setOnClickListener { onPenaltyChecked(playerIdx) }
+            setCorrectionLongClick { gameState.players[playerIdx].togglePenalty(penaltyIdx) }
         }
     }
 
@@ -799,6 +802,22 @@ class QwixxGameActivity : AppCompatActivity() {
         if (gameState.isOver) return false
         val round = gameState.currentRound ?: return false
         return round.canTakePenalty(playerIdx)
+    }
+
+    // ─── Corrections ──────────────────────────────────────────────────────────
+
+    /**
+     * Long press on a box = correction: [toggle] flips it regardless of the rules, and the turn
+     * (dice, active player) is left as it is. The end condition is not evaluated here either — it
+     * is checked as usual when the current turn completes. Disabled once the game is over.
+     */
+    private fun android.view.View.setCorrectionLongClick(toggle: () -> Unit) {
+        if (gameState.isOver) return
+        setOnLongClickListener {
+            toggle()
+            buildTable()
+            true
+        }
     }
 
     // ─── Event handlers ───────────────────────────────────────────────────────

@@ -488,4 +488,149 @@ class QwixxScoreManagerTest {
         assertTrue(round.takePenalty(0))
         assertFalse(round.takePenalty(0))
     }
+
+    // ─── Corrections (long press) ─────────────────────────────────────────────
+
+    private fun newGame(playerCount: Int = 2) = QwixxGameState(
+        (1..playerCount).map { QwixxPlayerState(it.toLong(), "P$it", 0) }
+    ).also { it.currentRound = QwixxRound(1, 0) }
+
+    @Test
+    fun `toggle checks and unchecks a number`() {
+        val row = QwixxRowState(QwixxColor.RED)
+        assertTrue(row.toggle(5))
+        assertTrue(row.checked.contains(5))
+        assertTrue(row.toggle(5))
+        assertFalse(row.checked.contains(5))
+    }
+
+    @Test
+    fun `toggle ignores the order rule`() {
+        val row = QwixxRowState(QwixxColor.RED)
+        row.check(9)
+        assertFalse(row.canCheck(4))
+        assertTrue(row.toggle(4))
+        assertEquals(setOf(4, 9), row.checked)
+    }
+
+    @Test
+    fun `toggle rejects a number outside the row`() {
+        val row = QwixxRowState(QwixxColor.RED)
+        assertFalse(row.toggle(13))
+        assertTrue(row.checked.isEmpty())
+    }
+
+    /** Checks the first five numbers of [row] by correction, so its last number can be checked. */
+    private fun fiveChecks(row: QwixxRowState) = row.numbers.take(5).forEach { row.toggle(it) }
+
+    @Test
+    fun `toggling the last number sets and clears the lock`() {
+        val row = QwixxRowState(QwixxColor.GREEN)
+        fiveChecks(row)
+        assertTrue(row.toggle(2))
+        assertTrue(row.locked)
+        assertEquals(28, row.score())   // 6 checks + lock = 7 → 28 pts
+        assertTrue(row.toggle(2))
+        assertFalse(row.locked)
+        assertEquals(15, row.score())   // 5 checks
+    }
+
+    @Test
+    fun `the last number cannot be toggled on with fewer than 5 other checks`() {
+        val row = QwixxRowState(QwixxColor.RED)
+        row.numbers.take(4).forEach { row.toggle(it) }
+        assertFalse(row.toggle(12))
+        assertFalse(row.checked.contains(12))
+        assertFalse(row.locked)
+        row.toggle(6)                    // fifth check
+        assertTrue(row.toggle(12))
+        assertTrue(row.locked)
+    }
+
+    @Test
+    fun `the last number stays checked when a correction leaves fewer than 5 others`() {
+        val row = QwixxRowState(QwixxColor.RED)
+        fiveChecks(row)
+        row.toggle(12)
+        assertTrue(row.toggle(3))        // uncheck one of the five
+        assertEquals(4, row.checked.count { it != 12 })
+        assertTrue(row.checked.contains(12))
+        assertTrue(row.locked)
+    }
+
+    @Test
+    fun `the last number can always be toggled off, but not back on below 5 others`() {
+        val row = QwixxRowState(QwixxColor.RED)
+        fiveChecks(row)
+        row.toggle(12)
+        row.toggle(3)
+        assertTrue(row.toggle(12))       // off
+        assertFalse(row.locked)
+        assertFalse(row.toggle(12))      // only 4 others left
+        assertFalse(row.locked)
+    }
+
+    @Test
+    fun `toggle penalty adds on an unchecked box and removes on a checked one`() {
+        val player = QwixxPlayerState(1L, "P1", 0)
+        player.togglePenalty(0)
+        player.togglePenalty(1)
+        assertEquals(2, player.penalties)
+        player.togglePenalty(0)
+        assertEquals(1, player.penalties)
+        player.togglePenalty(3)
+        assertEquals(2, player.penalties)
+    }
+
+    @Test
+    fun `toggle penalty never exceeds the maximum or goes below zero`() {
+        val player = QwixxPlayerState(1L, "P1", 0)
+        repeat(6) { player.togglePenalty(3) }
+        assertEquals(QwixxPlayerState.MAX_PENALTIES, player.penalties)
+        repeat(6) { player.togglePenalty(0) }
+        assertEquals(0, player.penalties)
+    }
+
+    @Test
+    fun `toggleNumber leaves the turn untouched`() {
+        val game = newGame()
+        val before = game.currentRound!!.copy()
+        game.toggleNumber(1, QwixxColor.RED, 7)
+        assertTrue(game.players[1].rowState(QwixxColor.RED).checked.contains(7))
+        assertEquals(before, game.currentRound)
+        assertEquals(0, game.activePlayerIndex)
+    }
+
+    @Test
+    fun `toggling the last number locks the color globally, toggling it back unlocks`() {
+        val game = newGame()
+        fiveChecks(game.players[0].rowState(QwixxColor.RED))
+        game.toggleNumber(0, QwixxColor.RED, 12)
+        assertTrue(game.lockState.isLocked(QwixxColor.RED))
+        assertTrue(game.currentRound!!.colorsLockedThisTurn.contains(QwixxColor.RED))
+        game.toggleNumber(0, QwixxColor.RED, 12)
+        assertFalse(game.lockState.isLocked(QwixxColor.RED))
+        assertFalse(game.currentRound!!.colorsLockedThisTurn.contains(QwixxColor.RED))
+    }
+
+    @Test
+    fun `a rejected last-number correction does not lock the color`() {
+        val game = newGame()
+        game.toggleNumber(0, QwixxColor.RED, 12)
+        assertFalse(game.players[0].rowState(QwixxColor.RED).locked)
+        assertFalse(game.lockState.isLocked(QwixxColor.RED))
+    }
+
+    @Test
+    fun `a color stays locked while another player still has the row locked`() {
+        val game = newGame()
+        fiveChecks(game.players[0].rowState(QwixxColor.BLUE))
+        fiveChecks(game.players[1].rowState(QwixxColor.BLUE))
+        game.toggleNumber(0, QwixxColor.BLUE, 2)
+        game.toggleNumber(1, QwixxColor.BLUE, 2)
+        game.toggleNumber(0, QwixxColor.BLUE, 2)
+        assertTrue(game.lockState.isLocked(QwixxColor.BLUE))
+        game.toggleNumber(1, QwixxColor.BLUE, 2)
+        assertFalse(game.lockState.isLocked(QwixxColor.BLUE))
+    }
 }
